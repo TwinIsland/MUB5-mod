@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MUB5 固件定制器</title>
+<style>
+  :root { --bg:#f4f3f1; --card:#fff; --ink:#1d1d1f; --sub:#6b6b70; --line:#e3e1dd; --accent:#d6457f; --accent-ink:#fff; --ok:#1f8a4c; --bad:#c0392b; --warn-bg:#fff5e0; --warn-line:#f0cf8a; --soft:#f7f6f4; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17171a; --card:#222226; --ink:#ececee; --sub:#9a9aa2; --line:#34343a; --accent:#ff6fa8; --accent-ink:#1b0b12; --ok:#4fce86; --bad:#ff7a6b; --warn-bg:#3a2f15; --warn-line:#6e5a22; --soft:#2a2a2f; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif; }
+  header { max-width:1180px; margin:0 auto; padding:28px 20px 8px; }
+  h1 { margin:0; font-size:26px; letter-spacing:.5px; }
+  header p { margin:4px 0 0; color:var(--sub); }
+  #baseState { display:inline-block; margin-left:8px; font-size:13px; padding:1px 8px; border-radius:20px; border:1px solid var(--line); }
+  #baseState.ok { color:var(--ok); border-color:var(--ok); } #baseState.bad { color:var(--bad); border-color:var(--bad); }
+  main { max-width:1180px; margin:0 auto; padding:12px 20px 60px; display:grid; grid-template-columns:minmax(0,1fr) 400px; gap:20px; align-items:start; }
+  @media (max-width: 960px) { main { grid-template-columns:1fr; } aside { position:static !important; order:-1; max-height:none; overflow:visible; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin-bottom:14px; }
+  .card h2 { margin:0 0 2px; font-size:17px; display:flex; align-items:center; gap:8px; }
+  .card h2 .n { width:24px; height:24px; border-radius:50%; background:var(--accent); color:var(--accent-ink); font-size:13px; display:inline-flex; align-items:center; justify-content:center; flex:none; }
+  .hint { color:var(--sub); font-size:13px; margin:2px 0 10px; }
+  .warn { background:var(--warn-bg); border:1px solid var(--warn-line); border-radius:12px; padding:12px 16px; margin-bottom:14px; font-size:14px; }
+  .warn b { font-size:15px; } .warn ul { margin:6px 0 0; padding-left:20px; }
+  label.row { display:flex; align-items:center; gap:10px; margin:8px 0; }
+  label.row > span:first-child { flex:none; width:84px; color:var(--sub); font-size:13px; }
+  label.row input[type=range] { flex:1; min-width:0; accent-color:var(--accent); }
+  label.row output { flex:none; width:52px; text-align:right; font-variant-numeric:tabular-nums; font-size:13px; color:var(--sub); }
+  label.chk { display:flex; gap:8px; align-items:flex-start; margin:6px 0; cursor:pointer; }
+  label.chk input { margin-top:5px; accent-color:var(--accent); }
+  .seg { display:inline-flex; flex-wrap:wrap; border:1px solid var(--line); border-radius:10px; overflow:hidden; margin:4px 0 8px; }
+  .seg label { cursor:pointer; } .seg input { position:absolute; opacity:0; pointer-events:none; }
+  .seg span { display:block; padding:6px 14px; font-size:14px; border-right:1px solid var(--line); }
+  .seg label:last-child span { border-right:0; }
+  .seg input:checked + span { background:var(--accent); color:var(--accent-ink); }
+  .seg input:focus-visible + span { outline:2px solid var(--ink); outline-offset:-2px; }
+  button, .btn { font:inherit; border:1px solid var(--line); background:var(--soft); color:var(--ink); border-radius:10px; padding:7px 14px; cursor:pointer; }
+  button:hover { border-color:var(--sub); }
+  button.primary { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:600; padding:11px 16px; width:100%; font-size:16px; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  input[type=text], select { font:inherit; color:var(--ink); background:var(--soft); border:1px solid var(--line); border-radius:10px; padding:7px 10px; width:100%; }
+  input[type=text].mono { font-family:ui-monospace,Menlo,Consolas,monospace; }
+  input[type=color] { width:44px; height:30px; padding:0; border:1px solid var(--line); border-radius:8px; background:none; }
+  .drop { border:2px dashed var(--line); border-radius:12px; padding:14px; text-align:center; color:var(--sub); cursor:pointer; font-size:14px; }
+  .drop.over { border-color:var(--accent); color:var(--accent); }
+  .err { color:var(--bad); font-size:13px; min-height:0; margin:6px 0 0; } .err:empty { display:none; }
+  .okmsg { color:var(--ok); font-size:13px; margin:6px 0 0; } .okmsg:empty { display:none; }
+  .sub { margin-left:2px; padding:6px 0 0 14px; border-left:2px solid var(--line); }
+  [hidden] { display:none !important; }
+  #cropWrap { margin-top:10px; }
+  #crop { width:100%; max-width:480px; aspect-ratio:320/170; display:block; border-radius:8px; cursor:grab; touch-action:none; background:#000; }
+  #crop:active { cursor:grabbing; }
+  aside { position:sticky; top:14px; align-self:start; max-height:calc(100vh - 28px); overflow-y:auto; overscroll-behavior:contain; border-radius:14px; }
+  aside .card { margin-bottom:0; }
+  .device { background:#111; border-radius:18px; padding:14px; border:1px solid #333; }
+  .device canvas { width:100%; aspect-ratio:320/170; display:block; image-rendering:pixelated; border-radius:6px; background:#000; }
+  .tabs { display:flex; gap:6px; margin:0 0 10px; }
+  .tabs button { flex:1; padding:5px 0; font-size:14px; }
+  .pages { display:grid; grid-template-columns:1fr 1fr; gap:5px; margin:0 0 10px; }
+  .pages button { padding:3px 4px; font-size:11.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pages button.on { border-color:var(--accent); color:var(--accent); font-weight:600; }
+  .tabs button.on { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+  #status { font-size:13px; margin:10px 0; }
+  #status ul { margin:4px 0; padding-left:18px; }
+  #status .bad { color:var(--bad); font-weight:600; }
+  .small { font-size:12.5px; color:var(--sub); }
+  details { margin-top:6px; } summary { cursor:pointer; font-weight:600; }
+  table.lim { border-collapse:collapse; font-size:13px; width:100%; } table.lim td { border-top:1px solid var(--line); padding:5px 6px; vertical-align:top; } table.lim td:first-child { white-space:nowrap; color:var(--sub); }
+  a { color:var(--accent); }
+  .acts2 { display:flex; gap:8px; flex-wrap:wrap; margin:4px 0 8px; }
+  .crow { display:flex; align-items:center; gap:10px; padding:5px 0; border-top:1px solid var(--line); }
+  .crow .nm { flex:1; min-width:0; } .crow .nm small { display:block; color:var(--sub); font-size:12px; line-height:1.3; }
+  .crow .st { font-size:12px; color:var(--sub); width:64px; text-align:right; font-family:ui-monospace,Menlo,monospace; }
+  .crow button { padding:3px 10px; font-size:13px; }
+  .ctitle { margin:12px 0 2px; font-weight:600; font-size:14px; }
+  .card.exp { border-style:dashed; border-color:var(--warn-line); }
+  .tag { font-size:12px; font-weight:600; padding:1px 8px; border-radius:20px; background:var(--warn-bg); border:1px solid var(--warn-line); }
+  .xrow { display:flex; align-items:center; gap:8px; margin:14px 0 4px; }
+  button.q { width:24px; height:24px; padding:0; border-radius:50%; font-weight:700; font-size:13px; line-height:1; flex:none; }
+  dialog { border:1px solid var(--line); border-radius:14px; background:var(--card); color:var(--ink); max-width:min(520px,92vw); padding:20px 22px; }
+  dialog::backdrop { background:rgba(0,0,0,.45); }
+  dialog h3 { margin:0 0 8px; font-size:18px; } dialog p { margin:8px 0; } dialog ul { margin:6px 0; padding-left:20px; }
+  dialog .acts { display:flex; gap:10px; justify-content:flex-end; margin-top:16px; }
+  dialog .acts button.go { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:600; }
+  .thumb { image-rendering:pixelated; background:#000; border-radius:6px; border:1px solid var(--line); margin-top:8px; display:block; max-width:100%; }
+</style>
+</head>
+<body>
+<header>
+  <h1>MUB5 固件定制器</h1>
+  <p>在官方 <b>V2.6H1</b> 固件上换壁纸、图标和开关机画面，生成可刷入的 .hex 文件。全部在你的浏览器里完成，图片不会上传到任何地方。<span id="baseState">正在核对官方固件…</span></p>
+</header>
+<main>
+  <section>
+    <div class="warn">
+      <b>⚠️ 免责声明（请先读完）</b>
+      <ul>
+        <li>这是爱好者做的<b>非官方</b>工具，与 QLS / Quloos 官方无关。生成的固件没有经过官方测试。</li>
+        <li>刷入非官方固件<b>可能导致设备异常、失去保修</b>，极端情况下可能损坏设备或耳机。一切后果由你自己承担，工具作者不负任何责任。</li>
+        <li>第一次播放前请<b>把音量调到最低</b>，确认一切正常再接上贵重的耳机。</li>
+        <li>出了问题可以按官方教程把官方固件刷回去（设备的刷机模式在芯片里，不会被这个工具改动）。</li>
+        <li>上传的图片请确保你有权使用；生成的固件仅供个人使用，请勿售卖。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">1</span>主界面壁纸</h2>
+      <p class="hint">随便传一张图，工具会自动裁成 320×170 并转换成屏幕能显示的格式。只有主界面有壁纸，设置菜单仍是黑底。</p>
+      <div class="drop" id="wallDrop" tabindex="0" role="button">点这里选图片，或把图片拖进来<br><span class="small">支持 JPG / PNG / WebP / GIF / BMP，最大 25 MB</span></div>
+      <input type="file" id="wallFile" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden>
+      <p class="err" id="wallErr"></p>
+      <div id="cropWrap" hidden>
+        <canvas id="crop" width="640" height="340"></canvas>
+        <p class="small">在图上拖动可以调整位置。图片始终会铺满屏幕，不会留黑边。</p>
+        <label class="row"><span>放大</span><input type="range" id="wallZoom" min="100" max="400" value="100"><output id="wallZoomO">1.0×</output></label>
+        <label class="row"><span>压暗</span><input type="range" id="wallDim" min="0" max="80" value="35"><output id="wallDimO">35%</output></label>
+        <label class="row"><span>模糊</span><input type="range" id="wallBlur" min="0" max="6" value="0"><output id="wallBlurO">0</output></label>
+        <label class="chk"><input type="checkbox" id="wallDither" checked><span>抖动处理 <span class="small">（让渐变更平滑，屏幕只有 6.5 万色，建议开着）</span></span></label>
+        <p class="small">界面文字是白色的，壁纸太亮会看不清，所以默认压暗 35%。</p>
+        <button id="wallClear">不要壁纸了（恢复黑底）</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">2</span>菜单按钮图标</h2>
+      <p class="hint">设置菜单里每个按钮上的小图标。</p>
+      <div class="seg" id="iconSeg">
+        <label><input type="radio" name="icons" value="0" checked><span>官方原版</span></label>
+        <label><input type="radio" name="icons" value="1"><span>K-ON! 按钮套件</span></label>
+      </div>
+      <h2 style="margin-top:10px"><span class="n">3</span>按钮边框</h2>
+      <p class="hint">给菜单里每个按钮（68×66）加一个装饰边框。右边“菜单”预览里能看到效果。</p>
+      <div class="seg" id="frameSeg">
+        <label><input type="radio" name="frame" value="none" checked><span>官方原版</span></label>
+        <label><input type="radio" name="frame" value="gen"><span>彩色圆角框</span></label>
+        <label><input type="radio" name="frame" value="file"><span>上传自己的边框图</span></label>
+      </div>
+      <div class="sub" id="frameGen" hidden>
+        <label class="row"><span>颜色</span><input type="color" id="frameColor" value="#ff6fa8"></label>
+        <label class="row"><span>线条粗细</span><input type="range" id="frameLine" min="1" max="4" value="2"><output id="frameLineO">2</output></label>
+        <label class="row"><span>内部填充</span><input type="range" id="frameFill" min="0" max="60" value="15"><output id="frameFillO">15%</output></label>
+      </div>
+      <div class="sub" id="frameUp" hidden>
+        <div class="drop" id="frameDrop" tabindex="0" role="button">选一张边框图（建议 68×66 的透明 PNG，其他尺寸会被拉伸到 68×66）</div>
+        <input type="file" id="frameFile" accept="image/png,image/webp,image/gif,image/bmp,image/jpeg" hidden>
+        <p class="err" id="frameErr"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">4</span>颜色</h2>
+      <p class="hint">点色块就能挑颜色，右边预览会跟着变。没动过的项目保持官方原色。红色的警告类图标（比如低电量）不会被改。</p>
+      <div class="acts2"><button id="colKon">一键套用 K-ON 配色</button><button id="colReset">全部恢复官方</button></div>
+      <div id="colorRows"></div>
+      <p class="small">屏幕只有 6.5 万色，选的颜色会被就近取整，肉眼基本看不出差别。</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">5</span>开机画面</h2>
+      <p class="hint">开机时屏幕中间显示一张图，图下面有一行字。</p>
+      <div class="seg" id="bootSeg">
+        <label><input type="radio" name="boot" value="off" checked><span>官方 logo</span></label>
+        <label><input type="radio" name="boot" value="file"><span>换成我的图</span></label>
+      </div>
+      <div class="sub" id="bootUp" hidden>
+        <div class="drop" id="bootDrop" tabindex="0" role="button">选一张图（最大显示 300×64，会自动等比缩小；透明 PNG 效果最好）</div>
+        <input type="file" id="bootFile" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden>
+        <label class="row" id="bootScaleRow" hidden><span>大小</span><input type="range" id="bootScale" min="20" max="100" value="100"><output id="bootScaleO">100%</output></label>
+        <p class="err" id="bootErr"></p><p class="okmsg" id="bootOk"></p>
+      </div>
+      <p style="margin:12px 0 4px"><b>开机提示词</b></p>
+      <input type="text" class="mono" id="bootText" maxlength="48" spellcheck="false" autocomplete="off" value="MUB5 R2R DAC &amp; AMPLIFIER">
+      <p class="small" id="textInfo"></p>
+      <p class="err" id="textErr"></p>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">6</span>关机画面</h2>
+      <p class="hint">官方关机时只显示 “Goodbye”。可以在它上面加一张图。</p>
+      <div class="seg" id="shutSeg">
+        <label><input type="radio" name="shut" value="off" checked><span>官方原版（不加图）</span></label>
+        <label><input type="radio" name="shut" value="boot"><span>和开机图一样</span></label>
+        <label><input type="radio" name="shut" value="file"><span>单独上传</span></label>
+      </div>
+      <div class="sub" id="shutUp" hidden>
+        <div class="drop" id="shutDrop" tabindex="0" role="button">选一张图（最大显示 300×64，会自动等比缩小）</div>
+        <input type="file" id="shutFile" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden>
+        <label class="row" id="shutScaleRow" hidden><span>大小</span><input type="range" id="shutScale" min="20" max="100" value="100"><output id="shutScaleO">100%</output></label>
+        <p class="err" id="shutErr"></p><p class="okmsg" id="shutOk"></p>
+      </div>
+    </div>
+
+    <div class="card exp">
+      <h2><span class="n">7</span>试验功能 <span class="tag">谨慎使用</span></h2>
+      <p class="hint">下面三项会改动固件的运行方式，<b>都还没有经过充分的真机验证</b>。不懂可以全部保持“官方原版”。点右边的 <b>?</b> 看每一项是什么意思。</p>
+
+      <div class="xrow"><b>升频模式增加到 4 档</b><button class="q" data-help="modes" aria-label="这是什么">?</button></div>
+      <div class="seg" id="modesSeg">
+        <label><input type="radio" name="modes" value="0" checked><span>官方原版（M1 / M2）</span></label>
+        <label><input type="radio" name="modes" value="1"><span>4 档（M1 / M2 / M3 / M4）</span></label>
+      </div>
+
+      <div class="xrow"><b>运行内存（栈顶移动）</b><button class="q" data-help="sp" aria-label="这是什么">?</button></div>
+      <select id="spSel">
+        <option value="0x20016580">官方原版：栈顶 0x20016580</option>
+        <option value="0x2001B000">折中：栈顶 0x2001B000（多约 19 KB）</option>
+        <option value="0x20020000">最大：栈顶 0x20020000（多约 38 KB，内存末尾）</option>
+      </select>
+
+      <div class="xrow"><b>开机加速（屏幕复位等待 120 ms）</b><button class="q" data-help="lcd" aria-label="这是什么">?</button></div>
+      <div class="seg" id="lcdSeg">
+        <label><input type="radio" name="lcd" value="120" checked><span>120 ms（官方）</span></label>
+        <label><input type="radio" name="lcd" value="50"><span>50 ms</span></label>
+        <label><input type="radio" name="lcd" value="20"><span>20 ms</span></label>
+        <label><input type="radio" name="lcd" value="10"><span>10 ms（最快）</span></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>帮助</h2>
+      <details open>
+        <summary>怎么把固件刷进 MUB5？</summary>
+        <p>刷入方法和刷官方固件完全一样，请按官方教程操作：<a href="https://www.qlshifi.com/?id=250" target="_blank" rel="noopener noreferrer">QLS 官方固件升级教程（qlshifi.com）</a>。</p>
+        <ol>
+          <li>在右边点“下载固件”，得到一个 <code>.hex</code> 文件。</li>
+          <li>打开官方教程，按里面的步骤让 MUB5 进入升级模式并连接电脑。</li>
+          <li>教程里选择固件文件的那一步，选刚下载的 <code>.hex</code>（而不是官方的那个），其余步骤不变。</li>
+          <li>刷完重新开机。想恢复原样，用同样的方法刷回官方固件即可：这个文件夹里自带一份，在 <a href="official/MUB5-V2.6H1.hex" download>official/MUB5-V2.6H1.hex</a>。</li>
+        </ol>
+      </details>
+      <details>
+        <summary>这个工具有哪些限制？</summary>
+        <table class="lim">
+          <tr><td>基础固件</td><td>只支持官方 V2.6H1，已内嵌在网页里并做了校验，不需要自己准备。</td></tr>
+          <tr><td>壁纸</td><td>固定 320×170、6.5 万色（RGB565）、不透明。任何图片都会被自动裁剪并转换成这个规格。</td></tr>
+          <tr><td>按钮边框</td><td>固定 68×66，支持透明。</td></tr>
+          <tr><td>开机 / 关机图</td><td>最大 300×64，支持透明，背景是黑色。再大就会和下面的文字重叠，所以不允许。</td></tr>
+          <tr><td>开机提示词</td><td>只能用英文字母、数字和常见符号（固件字体里没有中文）；最多 48 个字符，并且整行不超过 300 像素宽（屏幕宽 320）。</td></tr>
+          <tr><td>升频模式</td><td>只能在“官方 2 档”和“4 档（2×/4×/8×/16×）”之间选，不能关闭升频。</td></tr>
+          <tr><td>栈顶</td><td>0x20016580 ~ 0x20020000，必须是 8 的倍数。</td></tr>
+          <tr><td>固件大小</td><td>芯片 Flash 共 1024 KB，本工具把成品限制在 768 KB 以内（全部选项拉满也只有约 600 KB）。</td></tr>
+          <tr><td>颜色</td><td>只能改“颜色”分区里列出的 12 组（共 96 处）。其他地方的文字（比如主界面的 USB、PO、M1，各设置页里的说明文字）保持白色。</td></tr>
+          <tr><td>改不了的</td><td>字体、菜单结构，以及“试验功能”之外任何和声音有关的东西，本工具都不碰。</td></tr>
+        </table>
+      </details>
+      <details>
+        <summary>它是怎么保证不生成坏固件的？</summary>
+        <p class="small">① 载入时用 SHA-256 核对内嵌的官方固件；② 每改一处之前，先核对那里的原始内容和预期一致；③ 生成后整体自检：除了登记过的改动，原固件一个字节都不许变，所有图片、跳转、文字都按固件实际运行的路径重新读一遍；④ 导出的 HEX 文件再读回来和内存里的结果逐字节比对。任何一步不通过，下载按钮就不会亮。<br>但请注意：这些检查只能保证文件“格式正确、改动符合设计”，<b>不能代替真机测试</b>。</p>
+      </details>
+    </div>
+  </section>
+
+  <aside>
+    <div class="card">
+      <div class="tabs" id="tabs">
+        <button data-v="home" class="on">主界面</button><button data-v="menu">菜单</button><button data-v="boot">开机</button><button data-v="bye">关机</button>
+      </div>
+      <div class="pages" id="menuPages" hidden></div>
+      <div class="device"><canvas id="screen" width="320" height="170"></canvas></div>
+      <p class="small" style="margin:8px 0 0">实时预览（放大 2 倍）。图片、图标和文字直接从生成的固件里读出来画的；界面布局是根据固件推算的，和真机可能有几个像素的出入；菜单按钮里的设置值（USB、High 等）只是示例。</p>
+      <div id="status"></div>
+      <label class="chk"><input type="checkbox" id="agree"><span>我已阅读并接受上面的免责声明，自行承担刷机风险。</span></label>
+      <button class="primary" id="dl" disabled>下载固件 (.hex)</button>
+      <p class="small" id="dlHint" style="margin:6px 0 0"></p>
+    </div>
+  </aside>
+</main>
+<dialog id="dlg">
+  <h3 id="dlgT"></h3>
+  <div id="dlgB"></div>
+  <div class="acts"><button id="dlgNo">取消</button><button id="dlgYes" class="go">知道了</button></div>
+</dialog>
+<script src="data.js"></script>
+<script src="fw.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
