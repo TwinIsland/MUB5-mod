@@ -373,6 +373,9 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.hex], { type: 'application/octet-stream' })); a.download = name;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     $('dlHint').textContent = '已下载 ' + name + '。刷入方法见左边“帮助”。';
+    dialog('固件已下载 🎉', '<p>文件 <b>' + name + '</b> 已保存到你的下载文件夹，刷入方法见页面里的“帮助”。</p>' +
+      '<p>这个工具免费、开源。<b>如果帮助到你</b>，欢迎用微信扫码请作者喝杯奶茶 🧋 完全自愿，不赞赏也可以一直免费用。</p>' +
+      '<img class="zs" src="zanshang.jpg" alt="TwinIsland 的微信赞赏码" width="260" height="260">', false);
   }
 
   // ---------- 控件 ----------
