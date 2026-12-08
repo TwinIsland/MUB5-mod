@@ -198,8 +198,8 @@
 
       <div class="xrow"><b>升频模式增加到 4 档</b><button class="q" data-help="modes" aria-label="这是什么">?</button></div>
       <div class="seg" id="modesSeg">
-        <label><input type="radio" name="modes" value="0" checked><span>官方原版（M1 / M2）</span></label>
-        <label><input type="radio" name="modes" value="1"><span>4 档（M1 / M2 / M3 / M4）</span></label>
+        <label><input type="radio" name="modes" value="0" checked><span>官方原版（M1 / M2 = 2× / 16×）</span></label>
+        <label><input type="radio" name="modes" value="1"><span>4 档（M1 / M2 / M3 / M4 = 2× / 4× / 8× / 16×）</span></label>
       </div>
 
       <div class="xrow"><b>运行内存（栈顶移动）</b><button class="q" data-help="sp" aria-label="这是什么">?</button></div>
@@ -238,7 +238,7 @@
           <tr><td>按钮边框</td><td>固定 68×66，支持透明。</td></tr>
           <tr><td>开机 / 关机图</td><td>最大 300×64，支持透明，背景是黑色。再大就会和下面的文字重叠，所以不允许。</td></tr>
           <tr><td>开机提示词</td><td>只能用英文字母、数字和常见符号（固件字体里没有中文）；最多 48 个字符，并且整行不超过 300 像素宽（屏幕宽 320）。</td></tr>
-          <tr><td>升频模式</td><td>只能在“官方 2 档”和“4 档（2×/4×/8×/16×）”之间选，不能关闭升频。</td></tr>
+          <tr><td>升频模式</td><td>只能在“官方 2 档（M1=2×、M2=16×）”和“4 档（M1~M4 = 2×/4×/8×/16×）”之间选，不能关闭升频。选 4 档后官方的 M2 变成 M4。</td></tr>
           <tr><td>栈顶</td><td>0x20016580 ~ 0x20020000，必须是 8 的倍数。</td></tr>
           <tr><td>固件大小</td><td>芯片 Flash 共 1024 KB，本工具把成品限制在 768 KB 以内（全部选项拉满也只有约 600 KB）。</td></tr>
           <tr><td>颜色</td><td>只能改“颜色”分区里列出的 12 组（共 96 处）。其他地方的文字（比如主界面的 USB、PO、M1，各设置页里的说明文字）保持白色。</td></tr>
