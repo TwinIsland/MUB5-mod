@@ -78,6 +78,27 @@
   .card.exp { border-style:dashed; border-color:var(--warn-line); }
   .tag { font-size:12px; font-weight:600; padding:1px 8px; border-radius:20px; background:var(--warn-bg); border:1px solid var(--warn-line); }
   .xrow { display:flex; align-items:center; gap:8px; margin:14px 0 4px; }
+  .acts2 { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0; } .acts2 button { font-size:13px; padding:4px 12px; }
+  .icg { display:grid; grid-template-columns:minmax(0,1fr) repeat(3,78px); gap:6px 8px; align-items:center; margin-bottom:6px; }
+  .icg .gt { grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px; font-weight:600; font-size:14px; }
+  .icg .gt button { font-size:12px; padding:2px 10px; font-weight:400; }
+  .icg .hd { font-size:12.5px; color:var(--sub); text-align:center; }
+  .icg .nm { display:flex; align-items:center; gap:6px; font-size:14px; min-width:0; } .icg .nm span { overflow:hidden; text-overflow:ellipsis; }
+  .icg .nm button.re { font-size:12px; padding:1px 8px; }
+  button.icell { height:46px; border:2px solid var(--line); border-radius:10px; background:#15151a; color:#b9b9c2; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; font-size:12.5px; }
+  button.icell canvas { image-rendering:pixelated; display:block; }
+  button.icell.on { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent); }
+  button.icell:disabled { opacity:.35; cursor:default; background:transparent; }
+  pre.prompt { white-space:pre-wrap; word-break:break-word; background:var(--soft); border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-size:13px; margin:6px 0; user-select:all; }
+  .card.fold > h2 { cursor:pointer; user-select:none; } .card.fold > h2 .sum { margin-left:auto; font-size:12.5px; font-weight:400; color:var(--sub); }
+  .card.fold > h2 .chev { transition:transform .35s ease; color:var(--sub); } .card.fold.open > h2 .chev { transform:rotate(180deg); }
+  .foldw { position:relative; overflow:hidden; max-height:320px; transition:max-height .35s ease; padding:0 3px; margin:0 -3px; }
+  .card.fold.open > .foldw.done { overflow:visible; }
+  .foldfade { position:absolute; inset:0; display:flex; align-items:flex-end; justify-content:center; padding-bottom:6px; cursor:pointer; background:linear-gradient(to bottom, transparent 55%, var(--card) 92%); }
+  .card.fold.open .foldfade { display:none; }
+  .foldfade button, button.foldclose { font-size:13px; padding:5px 18px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.12); }
+  button.foldclose { display:none; margin:14px auto 0; } .card.fold.open button.foldclose { display:block; }
+  @media (prefers-reduced-motion: reduce) { .foldw, .card.fold > h2 .chev { transition:none; } }
   button.q { width:24px; height:24px; padding:0; border-radius:50%; font-weight:700; font-size:13px; line-height:1; flex:none; }
   dialog { border:1px solid var(--line); border-radius:14px; background:var(--card); color:var(--ink); max-width:min(520px,92vw); padding:20px 22px; }
   dialog::backdrop { background:rgba(0,0,0,.45); }
@@ -91,10 +112,10 @@
 </style>
 </head>
 <body>
-<a class="vid" href="https://www.bilibili.com/video/BV1aGCaziERY/" target="_blank" rel="noopener">📺 <b>第一次用？先看视频教程</b><span>（哔哩哔哩，约 7 分钟）</span><i>去看 →</i></a>
+<a class="vid" href="https://www.bilibili.com/video/BV1aGCaziERY/" target="_blank" rel="noopener">📺 <b>简单的视频教程</b><span>(bilibili.com/video/BV1aGCaziERY)</span><i>跳转 →</i></a>
 <header>
   <h1>MUB5 固件定制器</h1>
-  <p>在官方 <b>V2.6H1</b> 固件上换壁纸、图标和开关机画面，生成可刷入的 .hex 文件。全部在你的浏览器里完成，图片不会上传到任何地方。<span id="baseState">正在核对官方固件…</span></p>
+  <p>基于 <b>V2.6H1</b> 固件上mod UI，如果网页无法正常显示，尝试强制刷新浏览器或用无痕模式访问。<span id="baseState">正在核对官方固件…</span></p>
 </header>
 <main>
   <section>
@@ -105,14 +126,15 @@
         <li>刷入非官方固件<b>可能导致设备异常、失去保修</b>，极端情况下可能损坏设备或耳机。一切后果由你自己承担，工具作者不负任何责任。</li>
         <li>第一次播放前请<b>把音量调到最低</b>，确认一切正常再接上贵重的耳机。</li>
         <li>出了问题可以按官方教程把官方固件刷回去（设备的刷机模式在芯片里，不会被这个工具改动）。</li>
+        <li><b>关于会不会影响声音：</b>Clark 说过这类改动会对声音有负面影响。但从 mod 的代码和工程角度看，我不太能理解原因，毕竟改的只是界面图片、图标、颜色这些显示相关的东西（“试验功能”里的升频模式除外，那一项本来就是改声音处理方式的）。不过这个固件完全是靠逆向做出来的，我没法保证不存在一些我不知道的莫名原因。请大家谨慎看待，介意的话就用官方固件。</li>
         <li>上传的图片请确保你有权使用；生成的固件仅供个人使用，请勿售卖。</li>
       </ul>
     </div>
 
     <div class="card">
       <h2><span class="n">1</span>主界面壁纸</h2>
-      <p class="hint">随便传一张图，工具会自动裁成 320×170 并转换成屏幕能显示的格式。只有主界面有壁纸，设置菜单仍是黑底。</p>
-      <div class="drop" id="wallDrop" tabindex="0" role="button">点这里选图片，或把图片拖进来<br><span class="small">支持 JPG / PNG / WebP / GIF / BMP，最大 25 MB</span></div>
+      <p class="hint">设置主页面壁纸。随便传一张图，工具会自动转换成屏幕能显示的格式。</p>
+      <div class="drop" id="wallDrop" tabindex="0" role="button">点这里选图片，或拖入图片<br><span class="small">支持 JPG / PNG / WebP / GIF / BMP，最大 25 MB</span></div>
       <input type="file" id="wallFile" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden>
       <p class="err" id="wallErr"></p>
       <div id="cropWrap" hidden>
@@ -127,15 +149,18 @@
       </div>
     </div>
 
+    <div class="card fold" data-sum="icSum">
+      <h2><span class="n">2</span>图标</h2>
+      <p class="hint">一键使用使用<b>官方</b>、<b>K-ON!</b>，或者<b>上传自己的图。</b></p>
+      <div class="acts2"><button id="icAllOff">全部用官方</button><button id="icAllKon">全部用 K-ON!</button></div>
+      <p class="err" id="iconErr"></p>
+      <div id="iconRows"></div>
+      <input type="file" id="iconFile" accept="image/png,image/webp,image/gif,image/bmp,image/jpeg" hidden>
+    </div>
+
     <div class="card">
-      <h2><span class="n">2</span>菜单按钮图标</h2>
-      <p class="hint">设置菜单里每个按钮上的小图标。</p>
-      <div class="seg" id="iconSeg">
-        <label><input type="radio" name="icons" value="0" checked><span>官方原版</span></label>
-        <label><input type="radio" name="icons" value="1"><span>K-ON! 按钮套件</span></label>
-      </div>
-      <h2 style="margin-top:10px"><span class="n">3</span>按钮边框</h2>
-      <p class="hint">给菜单里每个按钮（68×66）加一个装饰边框。右边“菜单”预览里能看到效果。</p>
+      <h2><span class="n">3</span>按钮边框</h2>
+      <p class="hint">给菜单里每个按钮加一个装饰边框。</p>
       <div class="seg" id="frameSeg">
         <label><input type="radio" name="frame" value="none" checked><span>官方原版</span></label>
         <label><input type="radio" name="frame" value="gen"><span>彩色圆角框</span></label>
@@ -147,16 +172,17 @@
         <label class="row"><span>内部填充</span><input type="range" id="frameFill" min="0" max="60" value="15"><output id="frameFillO">15%</output></label>
       </div>
       <div class="sub" id="frameUp" hidden>
+        <div class="xrow"><span class="small">用 AI 生成边框图？提示词怎么写</span><button class="q" data-help="frameai" aria-label="AI 提示词怎么写">?</button></div>
         <div class="drop" id="frameDrop" tabindex="0" role="button">选一张边框图（建议 68×66 的透明 PNG，其他尺寸会被拉伸到 68×66）</div>
         <input type="file" id="frameFile" accept="image/png,image/webp,image/gif,image/bmp,image/jpeg" hidden>
         <p class="err" id="frameErr"></p>
       </div>
     </div>
 
-    <div class="card">
+    <div class="card fold" data-sum="colSum">
       <h2><span class="n">4</span>颜色</h2>
-      <p class="hint">点色块就能挑颜色，右边预览会跟着变。没动过的项目保持官方原色。红色的警告类图标（比如低电量）不会被改。</p>
-      <div class="acts2"><button id="colKon">一键套用 K-ON 配色</button><button id="colReset">全部恢复官方</button></div>
+      <p class="hint">编辑 UI 里的各种颜色。</p>
+      <div class="acts2"><button id="colReset">全部用官方</button><button id="colKon">全部用 K-ON!</button></div>
       <div id="colorRows"></div>
       <p class="small">屏幕只有 6.5 万色，选的颜色会被就近取整，肉眼基本看不出差别。</p>
     </div>
@@ -174,6 +200,8 @@
         <label class="row" id="bootScaleRow" hidden><span>大小</span><input type="range" id="bootScale" min="20" max="100" value="100"><output id="bootScaleO">100%</output></label>
         <p class="err" id="bootErr"></p><p class="okmsg" id="bootOk"></p>
       </div>
+      <label class="chk"><input type="checkbox" id="bootCenter"><span>图片上下居中 <span class="small"></span></span></label>
+      <p class="small" id="bootCenterWarn" hidden>现在图片在正中间，下面还有文字，两者可能挨得很近或重叠，看右边预览确认。</p>
       <p style="margin:12px 0 4px"><b>开机提示词</b></p>
       <input type="text" class="mono" id="bootText" maxlength="48" spellcheck="false" autocomplete="off" value="MUB5 R2R DAC &amp; AMPLIFIER">
       <p class="small" id="textInfo"></p>
@@ -182,7 +210,7 @@
 
     <div class="card">
       <h2><span class="n">6</span>关机画面</h2>
-      <p class="hint">官方关机时只显示 “Goodbye”。可以在它上面加一张图。</p>
+      <p class="hint">官方关机时只显示 “Goodbye”。可以在它上面加一张图，也可以把这行字改掉。</p>
       <div class="seg" id="shutSeg">
         <label><input type="radio" name="shut" value="off" checked><span>官方原版（不加图）</span></label>
         <label><input type="radio" name="shut" value="boot"><span>和开机图一样</span></label>
@@ -194,11 +222,30 @@
         <label class="row" id="shutScaleRow" hidden><span>大小</span><input type="range" id="shutScale" min="20" max="100" value="100"><output id="shutScaleO">100%</output></label>
         <p class="err" id="shutErr"></p><p class="okmsg" id="shutOk"></p>
       </div>
+      <p style="margin:12px 0 4px"><b>关机文字</b></p>
+      <input type="text" class="mono" id="byeText" maxlength="24" spellcheck="false" autocomplete="off" value="Goodbye">
+      <p class="small" id="byeInfo"></p>
+      <p class="err" id="byeErr"></p>
     </div>
 
     <div class="card exp">
       <h2><span class="n">7</span>试验功能 <span class="tag">谨慎使用</span></h2>
-      <p class="hint">下面三项会改动固件的运行方式，<b>都还没有经过充分的真机验证</b>。不懂可以全部保持“官方原版”。点右边的 <b>?</b> 看每一项是什么意思。</p>
+      <p class="hint">下面几项改动比较大，<b>都还没有经过充分的真机验证</b>。不懂可以全部保持“官方原版”。点右边的 <b>?</b> 看每一项是什么意思。</p>
+
+      <div class="xrow"><b>字体</b><button class="q" data-help="font" aria-label="这是什么">?</button></div>
+      <p class="hint">把界面上所有英文和数字换一种字体（共 5 套字号，一起换）。右边预览会跟着变。</p>
+      <div class="seg" id="fontSeg">
+        <label><input type="radio" name="font" value="off" checked><span>官方原版</span></label>
+        <label><input type="radio" name="font" value="kon"><span>K-ON!</span></label>
+        <label><input type="radio" name="font" value="file"><span>上传字体文件</span></label>
+      </div>
+      <div class="sub" id="fontUp" hidden>
+        <div class="xrow"><span class="small">没有字体文件？怎么用 AI 找 / 做一个</span><button class="q" data-help="fontai" aria-label="怎么用 AI 准备字体">?</button></div>
+        <div class="drop" id="fontDrop" tabindex="0" role="button">选一个字体文件（.ttf / .otf / .woff / .woff2）<br><span class="small">只会用到里面的英文字母、数字和符号</span></div>
+        <input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" hidden>
+        <label class="row" id="fontScaleRow" hidden><span>大小</span><input type="range" id="fontScale" min="80" max="115" value="100"><output id="fontScaleO">100%</output></label>
+        <p class="err" id="fontErr"></p><p class="okmsg" id="fontOk"></p>
+      </div>
 
       <div class="xrow"><b>升频模式增加到 4 档</b><button class="q" data-help="modes" aria-label="这是什么">?</button></div>
       <div class="seg" id="modesSeg">
@@ -240,18 +287,17 @@
           <tr><td>基础固件</td><td>只支持官方 V2.6H1，已内嵌在网页里并做了校验，不需要自己准备。</td></tr>
           <tr><td>壁纸</td><td>固定 320×170、6.5 万色（RGB565）、不透明。任何图片都会被自动裁剪并转换成这个规格。</td></tr>
           <tr><td>按钮边框</td><td>固定 68×66，支持透明。</td></tr>
+          <tr><td>图标</td><td>全部是<b>单色</b>的（只有形状，颜色由机器上）。菜单按钮图标最大 32×32；菜单顶栏的箭头最大 20×20，Home 最大 60×20；主界面中间图标最大 28×18，锁最大 20×18；电池最大 26×22。Gain 和 FINE 在固件里共用同一个图标，只能一起换。</td></tr>
+          <tr><td>字体</td><td>只换英文、数字和符号（固件里本来就没有中文）。行高和基线保持官方值，太高的笔画会被裁掉；比官方字体宽太多时会自动缩小一点。</td></tr>
+          <tr><td>关机文字</td><td>规则和开机提示词一样，但字更大：最多 24 个字符，整行不超过 300 像素宽。</td></tr>
           <tr><td>开机 / 关机图</td><td>最大 300×64，支持透明，背景是黑色。再大就会和下面的文字重叠，所以不允许。</td></tr>
           <tr><td>开机提示词</td><td>只能用英文字母、数字和常见符号（固件字体里没有中文）；最多 48 个字符，并且整行不超过 300 像素宽（屏幕宽 320）。</td></tr>
           <tr><td>升频模式</td><td>只能在“官方 2 档（M1=2×、M2=16×）”和“4 档（M1~M4 = 2×/4×/8×/16×）”之间选，不能关闭升频。选 4 档后官方的 M2 变成 M4。</td></tr>
           <tr><td>栈顶</td><td>0x20016580 ~ 0x20020000，必须是 8 的倍数。</td></tr>
           <tr><td>固件大小</td><td>芯片 Flash 共 1024 KB，本工具把成品限制在 768 KB 以内（全部选项拉满也只有约 600 KB）。</td></tr>
           <tr><td>颜色</td><td>只能改“颜色”分区里列出的 12 组（共 96 处）。其他地方的文字（比如主界面的 USB、PO、M1，各设置页里的说明文字）保持白色。</td></tr>
-          <tr><td>改不了的</td><td>字体、菜单结构，以及“试验功能”之外任何和声音有关的东西，本工具都不碰。</td></tr>
+          <tr><td>改不了的</td><td>菜单结构、各设置页里的说明文字内容，以及“试验功能”之外任何和声音有关的东西，本工具都不碰。</td></tr>
         </table>
-      </details>
-      <details>
-        <summary>它是怎么保证不生成坏固件的？</summary>
-        <p class="small">① 载入时用 SHA-256 核对内嵌的官方固件；② 每改一处之前，先核对那里的原始内容和预期一致；③ 生成后整体自检：除了登记过的改动，原固件一个字节都不许变，所有图片、跳转、文字都按固件实际运行的路径重新读一遍；④ 导出的 HEX 文件再读回来和内存里的结果逐字节比对。任何一步不通过，下载按钮就不会亮。<br>但请注意：这些检查只能保证文件“格式正确、改动符合设计”，<b>不能代替真机测试</b>。</p>
       </details>
     </div>
   </section>
@@ -276,8 +322,8 @@
   <div id="dlgB"></div>
   <div class="acts"><button id="dlgNo">取消</button><button id="dlgYes" class="go">知道了</button></div>
 </dialog>
-<script src="data.js"></script>
-<script src="fw.js"></script>
-<script src="app.js"></script>
+<script src="data.js?v=20261209c"></script>
+<script src="fw.js?v=20261209c"></script>
+<script src="app.js?v=20261209c"></script>
 </body>
 </html>
